@@ -1,0 +1,524 @@
+
+
+ekhane bortoman sudhu 1 line er jonno dekhasse. ekhane table er column gulo thik thakbe. kintu condition gulo change hobe.
+niche api ebong api er data deoa ase. deviceId jodi ESP32-ACS712-1-5-1 hoy tahole eta floor Poddo, 5 number line ebong Reason hobe input gap.
+
+ekhane bujhano hoyese  ESP32-ACS712-1(eta floor name)-5(eta line number)-1 (eta reason)
+reason e jodi 1 thake tahole seta "Input Gap"
+reason e jodi 2 thake tahole seta "Quality Problem"
+reason e jodi 3 thake tahole seta "Machine Problem"
+----------
+floor e jodi 1 thake tahole Poddo
+floor e jodi 2 thake tahole Shapla
+floor e jodi 3 thake tahole Kodom
+floor e jodi 4 thake tahole belly
+
+ekhon ekta table er tinta data sob somoy eksathe thakbe.
+
+
+
+
+
+
+
+
+ekhono reason ta show kortesena.
+amar sudhu on status er somoy e reason ta lagbe.
+
+console e dekhao keno show kortesena.
+
+jodi floor Poddo ebong reason "Input Gap" hoy tahole Responsible Person hobe 'Faruk'
+jodi floor Poddo ebong reason "Quality Problem" Gap hoy tahole Responsible Person hobe 'Quality Manager'
+jodi floor Poddo ebong reason "Machine Problem" Gap hoy tahole Responsible Person hobe 'Production Manager'
+
+
+
+
+
+
+
+// /api/esp32-data
+{
+  "success": true,
+  "data": [
+    {
+      "_id": "692851d43e37a5e1b8a769d6",
+      "current": 0.1,
+      "deviceId": "ESP32-ACS712-1-5-3",
+      "status": "ON",
+      "createdAt": "2025-11-27T13:27:48.702Z",
+      "updatedAt": "2025-11-27T13:27:48.702Z",
+      "__v": 0
+    },
+    {
+      "_id": "692851d33e37a5e1b8a769d4",
+      "current": 0.08,
+      "deviceId": "ESP32-ACS712-1-5-1",
+      "status": "ON",
+      "createdAt": "2025-11-27T13:27:47.557Z",
+      "updatedAt": "2025-11-27T13:27:47.557Z",
+      "__v": 0
+    },
+    {
+      "_id": "692851bd3e37a5e1b8a769ce",
+      "current": 0.08,
+      "deviceId": "ESP32-ACS712-1-5-2",
+      "status": "ON",
+      "createdAt": "2025-11-27T13:27:25.954Z",
+      "updatedAt": "2025-11-27T13:27:25.954Z",
+      "__v": 0
+    },
+    {
+      "_id": "692851523e37a5e1b8a769b6",
+      "current": 0.07,
+      "deviceId": "ESP32-ACS712-1-5-2",
+      "status": "OFF",
+      "createdAt": "2025-11-27T13:25:38.846Z",
+      "updatedAt": "2025-11-27T13:25:38.846Z",
+      "__v": 0
+    },
+    {
+      "_id": "692851323e37a5e1b8a769ae",
+      "current": 0.08,
+      "deviceId": "ESP32-ACS712-1-5-2",
+      "status": "ON",
+      "createdAt": "2025-11-27T13:25:06.490Z",
+      "updatedAt": "2025-11-27T13:25:06.490Z",
+      "__v": 0
+    },
+    {
+      "_id": "692851293e37a5e1b8a769aa",
+      "current": 0.07,
+      "deviceId": "ESP32-ACS712-1-5-2",
+      "status": "OFF",
+      "createdAt": "2025-11-27T13:24:57.686Z",
+      "updatedAt": "2025-11-27T13:24:57.686Z",
+      "__v": 0
+    },
+    {
+      "_id": "692851203e37a5e1b8a769a6",
+      "current": 0.08,
+      "deviceId": "ESP32-ACS712-1-5-2",
+      "status": "ON",
+      "createdAt": "2025-11-27T13:24:48.674Z",
+      "updatedAt": "2025-11-27T13:24:48.674Z",
+      "__v": 0
+    },
+    {
+      "_id": "692850d73e37a5e1b8a76996",
+      "current": 0.07,
+      "deviceId": "ESP32-ACS712-1-5-2",
+      "status": "OFF",
+      "createdAt": "2025-11-27T13:23:35.710Z",
+      "updatedAt": "2025-11-27T13:23:35.710Z",
+      "__v": 0
+    },
+    {
+      "_id": "692850d13e37a5e1b8a76992",
+      "current": 0.05,
+      "deviceId": "ESP32-ACS712-1-5-3",
+      "status": "OFF",
+      "createdAt": "2025-11-27T13:23:29.422Z",
+      "updatedAt": "2025-11-27T13:23:29.422Z",
+      "__v": 0
+    },
+    {
+      "_id": "692850cf3e37a5e1b8a76990",
+      "current": 0.05,
+      "deviceId": "ESP32-ACS712-1-5-1",
+      "status": "OFF",
+      "createdAt": "2025-11-27T13:23:27.981Z",
+      "updatedAt": "2025-11-27T13:23:27.981Z",
+      "__v": 0
+    }
+  ]
+}
+
+
+'use client';
+
+import { useEffect, useState } from 'react';
+
+export default function Esp32TablePage() {
+  const [data, setData] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [lastUpdated, setLastUpdated] = useState(null);
+  const [selectedRow, setSelectedRow] = useState(null);
+  const [durations, setDurations] = useState({});
+  const [frozenDurations, setFrozenDurations] = useState({});
+  const [summaryData, setSummaryData] = useState(null);
+
+  // ✅ API থেকে ডেটা ফেচ
+  const fetchData = async () => {
+    try {
+      const res = await fetch('/api/esp32-data', {
+        cache: 'no-store',
+      });
+      const json = await res.json();
+      if (json.success) {
+        setData(json.data);
+        setLastUpdated(new Date().toLocaleTimeString());
+      }
+    } catch (err) {
+      console.error('Error fetching ESP32 data:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // ✅ সারাংশ ডেটা ফেচ করার ফাংশন
+  const fetchSummaryData = async () => {
+    try {
+      // আজকের তারিখ সেট করা
+      const today = new Date();
+      const startDate = new Date(today.setHours(0, 0, 0, 0)).toISOString();
+      const endDate = new Date(today.setHours(23, 59, 59, 999)).toISOString();
+      
+      const encodedStartDate = encodeURIComponent(startDate);
+      const encodedEndDate = encodeURIComponent(endDate);
+      
+      const res = await fetch(
+        `http://localhost:3000/api/data/summary?startDate=${encodedStartDate}&endDate=${encodedEndDate}&deviceId=ESP32-ACS712`
+      );
+      const json = await res.json();
+      
+      if (json.success) {
+        setSummaryData(json.data);
+      }
+    } catch (err) {
+      console.error('Error fetching summary data:', err);
+    }
+  };
+
+  // 🔁 প্রতি 10 সেকেন্ডে Auto Refresh
+  useEffect(() => {
+    fetchData();
+    fetchSummaryData(); // সারাংশ ডেটাও ফেচ করুন
+    
+    const interval = setInterval(() => {
+      fetchData();
+      fetchSummaryData(); // সারাংশ ডেটাও রিফ্রেশ করুন
+    }, 10000);
+    
+    return () => clearInterval(interval);
+  }, []);
+
+  // ⏱️ Duration counter update every second - শুধু main table এর জন্য
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setDurations((prev) => {
+        const updated = { ...prev };
+        
+        if (data.length > 0) {
+          const firstItem = data[0];
+          const id = firstItem._id;
+          
+          if (firstItem.status === 'ON') {
+            const startTime = new Date(firstItem.createdAt).getTime();
+            const now = Date.now();
+            const elapsedSeconds = Math.floor((now - startTime) / 1000);
+
+            const h = String(Math.floor(elapsedSeconds / 3600)).padStart(2, '0');
+            const m = String(Math.floor((elapsedSeconds % 3600) / 60)).padStart(2, '0');
+            const s = String(elapsedSeconds % 60).padStart(2, '0');
+
+            updated[id] = `${h}:${m}:${s}`;
+            
+            setFrozenDurations((f) => {
+              const newFrozen = { ...f };
+              delete newFrozen[id];
+              return newFrozen;
+            });
+          } else {
+            if (!frozenDurations[id] && prev[id]) {
+              setFrozenDurations((f) => ({
+                ...f,
+                [id]: prev[id]
+              }));
+            }
+            updated[id] = frozenDurations[id] || prev[id] || '00:00:00';
+          }
+        }
+        
+        return updated;
+      });
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [data, frozenDurations]);
+
+  // ✅ Helper function: API duration কে HH:MM:SS format এ convert করা
+  const formatApiDuration = (seconds) => {
+    if (!seconds && seconds !== 0) return '00:00:00';
+    
+    const h = String(Math.floor(seconds / 3600)).padStart(2, '0');
+    const m = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
+    const s = String(seconds % 60).padStart(2, '0');
+    return `${h}:${m}:${s}`;
+  };
+
+  // ✅ Helper function: Details table এর জন্য PREVIOUS row এর duration calculate করা
+  const getDetailsDuration = (item, originalIndex) => {
+    // প্রথম row এর জন্য previous row নেই, তাই 00:00:00 return করো
+    if (originalIndex === 0) return '00:00:00';
+    
+    // Previous row টি নাও
+    const previousRow = data[originalIndex - 1];
+    
+    // Current row এর status অনুযায়ী previous row এর duration নাও
+    if (item.status === 'ON') {
+      // ON হলে previous row এর onDuration দেখাও
+      return formatApiDuration(previousRow.onDuration);
+    } else {
+      // OFF হলে previous row এর offDuration দেখাও
+      return formatApiDuration(previousRow.offDuration);
+    }
+  };
+
+  // ✅ Helper function: End Time calculate করা (উপরের row এর Start Time)
+  const getEndTime = (originalIndex) => {
+    // প্রথম row এর জন্য উপরেও কোন row নেই, তাই '-' show করো
+    if (originalIndex === 0) return '-';
+    
+    // উপররের row এর Start Time নাও
+    const previousRow = data[originalIndex - 1];
+    const previousStartTime = new Date(previousRow.createdAt);
+    
+    return previousStartTime.toLocaleTimeString();
+  };
+
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center h-screen">
+        <p className="text-lg font-medium text-gray-600">Loading data...</p>
+      </div>
+    );
+  }
+
+  // ✅ Helper functions
+  const getLineNo = (deviceId) => {
+    if (deviceId === 'ESP32-ACS712') return '01';
+    return '—';
+  };
+
+  const getReason = (deviceId, status) => {
+    if (deviceId === 'ESP32-ACS712' && status === 'ON') return 'Machine Problem';
+    return '-';
+  };
+
+  const getResponsiblePerson = (status) => {
+    if (status === 'ON') return 'Faruk Ahmed';
+    return '-';
+  };
+
+  // Show only the FIRST row data
+  const displayData = data.length > 0 ? [data[0]] : [];
+
+  // ✅ Filter data for details table - শুধু ON status এর row গুলো দেখাবে
+  const filteredDetailsData = data
+    .map((item, index) => ({ ...item, originalIndex: index })) // original index সংরক্ষণ করো
+    .filter(item => item.status === 'ON');
+
+  return (
+    <div className="p-6">
+      <h1 className="text-2xl font-bold mt-12 mb-4 text-center text-blue-700">
+        Andon Monitoring Table 
+      </h1>
+
+      {/* Today's Summary Section */}
+      {summaryData && (
+        <div className="mb-6 p-4 bg-gradient-to-r from-blue-50 to-green-50 rounded-lg border border-blue-200 shadow-sm">
+          <h2 className="text-lg font-semibold text-center text-gray-800 mb-3">
+             Today Summary ({new Date().toLocaleDateString()})
+          </h2>
+          <div className="grid grid-cols-3 md:grid-cols-1 gap-4 text-center">
+            <div className="bg-white p-3 rounded-lg shadow">
+              <p className="text-sm text-gray-600">Total ON Duration</p>
+              <p className="text-xl font-bold text-green-600">
+                {formatApiDuration(summaryData.summary?.totalOnDuration || 0)}
+              </p>
+            </div>
+            
+            
+          </div>
+        </div>
+      )}
+
+      
+
+      <div className="overflow-x-auto shadow-lg rounded-lg border border-gray-200">
+        <table className="min-w-full bg-white text-sm text-gray-800">
+          <thead className="bg-blue-100 text-gray-700 uppercase text-xs">
+            <tr>
+              <th className="px-4 py-3 text-left">#</th>
+              <th className="px-4 py-3 text-left">Line No</th>
+              <th className="px-4 py-3 text-left">Andon Status</th>
+              <th className="px-4 py-3 text-left">Reason</th>
+              <th className="px-4 py-3 text-left">Responsible Person</th>
+              <th className="px-4 py-3 text-left">Duration</th>
+              <th className="px-4 py-3 text-left">Start Time</th>
+              <th className="px-4 py-3 text-left">End Time</th>
+              <th className="px-4 py-3 text-left">Details</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {displayData.length > 0 ? (
+              displayData.map((item, index) => {
+                const startTime = new Date(item.createdAt);
+                const endTime = getEndTime(index);
+
+                return (
+                  <tr
+                    key={item._id}
+                    className="border-b border-gray-200 hover:bg-gray-50 transition"
+                  >
+                    <td className="px-4 py-2 font-medium text-gray-700">
+                      {index + 1}
+                    </td>
+                    <td className="px-4 py-2 font-semibold text-blue-700">
+                      {getLineNo(item.deviceId)}
+                    </td>
+                    
+                    <td className="px-4 py-2">
+                      <span
+                        className={`px-3 py-1 rounded-full text-white text-xs font-semibold ${
+                          item.status === 'ON' ? 'bg-red-500' : 'bg-green-500'
+                        }`}
+                      >
+                        {item.status}
+                      </span>
+                    </td>
+                    <td className="px-4 py-2 text-gray-700">
+                      {getReason(item.deviceId, item.status)}
+                    </td>
+                    <td className="px-4 py-2 text-gray-700">
+                      {getResponsiblePerson(item.status)}
+                    </td>
+                    
+                    <td className="px-4 py-2 text-red-600 font-medium">
+                      {durations[item._id] || '00:00:00'}
+                    </td>
+                    <td className="px-4 py-2 text-gray-500">
+                      {startTime.toLocaleTimeString()}
+                    </td>
+                    <td className="px-4 py-2 text-gray-500">
+                      {endTime}
+                    </td>
+                    
+                    <td className="px-4 py-2">
+                      <button
+                        onClick={() => setSelectedRow(selectedRow === item._id ? null : item._id)}
+                        className="px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600 transition text-xs"
+                      >
+                        {selectedRow === item._id ? 'Hide' : 'Show'} Details
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })
+            ) : (
+              <tr>
+                <td colSpan="9" className="text-center py-4 text-gray-500">
+                  No data found.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Details Section */}
+      {selectedRow && (
+        <div className="mt-8">
+          <h2 className="text-xl font-bold mb-4 text-blue-700">📊 Full Report Details</h2>
+          <div className="overflow-x-auto shadow-lg rounded-lg border border-gray-200">
+            <table className="min-w-full bg-white text-sm text-gray-800">
+              <thead className="bg-green-100 text-gray-700 uppercase text-xs">
+                <tr>
+                  <th className="px-4 py-3 text-left">#</th>
+                  <th className="px-4 py-3 text-left">Line No</th>
+                  <th className="px-4 py-3 text-left">Device ID</th>
+                  <th className="px-4 py-3 text-left">Current (A)</th>
+                  <th className="px-4 py-3 text-left">Andon Status</th>
+                  <th className="px-4 py-3 text-left">Reason</th>
+                  <th className="px-4 py-3 text-left">Responsible Person</th>
+                  <th className="px-4 py-3 text-left">Duration</th>
+                  <th className="px-4 py-3 text-left">Date</th>
+                  <th className="px-4 py-3 text-left">Start Time</th>
+                  <th className="px-4 py-3 text-left">End Time</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredDetailsData.length > 0 ? (
+                  filteredDetailsData.map((item, filteredIndex) => {
+                    const startTime = new Date(item.createdAt);
+                    // ✅ এখানে original index ব্যবহার করো
+                    const detailsDuration = getDetailsDuration(item, item.originalIndex);
+                    const endTime = getEndTime(item.originalIndex);
+
+                    return (
+                      <tr
+                        key={item._id}
+                        className="border-b border-gray-200 hover:bg-gray-50 transition"
+                      >
+                        <td className="px-4 py-2 font-medium text-gray-700">
+                          {filteredIndex + 1}
+                        </td>
+                        <td className="px-4 py-2 font-semibold text-blue-700">
+                          {getLineNo(item.deviceId)}
+                        </td>
+                        <td className="px-4 py-2 text-gray-700">
+                          {item.deviceId}
+                        </td>
+                        <td className="px-4 py-2 text-gray-700">
+                          {item.current || '—'}
+                        </td>
+                        <td className="px-4 py-2">
+                          <span
+                            className={`px-3 py-1 rounded-full text-white text-xs font-semibold ${
+                              item.status === 'ON' ? 'bg-red-500' : 'bg-green-500'
+                            }`}
+                          >
+                            {item.status}
+                          </span>
+                        </td>
+                        <td className="px-4 py-2 text-gray-700">
+                          {getReason(item.deviceId, item.status)}
+                        </td>
+                        <td className="px-4 py-2 text-gray-700">
+                          {getResponsiblePerson(item.status)}
+                        </td>
+
+                        {/* Details table এ PREVIOUS row এর duration show করো */}
+                        <td className="px-4 py-2 text-red-600 font-medium">
+                          {detailsDuration}
+                        </td>
+                        
+                        <td className="px-4 py-2 text-gray-500">
+                          {startTime.toLocaleDateString()}
+                        </td>
+                        <td className="px-4 py-2 text-gray-500">
+                          {startTime.toLocaleTimeString()}
+                        </td>
+                        <td className="px-4 py-2 text-gray-500">
+                          {endTime}
+                        </td>
+                      </tr>
+                    );
+                  })
+                ) : (
+                  <tr>
+                    <td colSpan="10" className="text-center py-4 text-gray-500">
+                      No ON status records found.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,161 @@
+// ====================
+// 4 SECOND ON + OFF VALIDATION VERSION
+// ====================
+
+#include <WiFi.h>
+#include <HTTPClient.h>
+
+const char* ssid = "realme";
+const char* password = "12340987";
+const char* serverURL = "http://10.243.81.90:3000/api/esp32-data";
+
+const int NUM_SENSORS = 3;
+
+int sensorPins[NUM_SENSORS] = {34, 35, 32};
+String deviceIds[NUM_SENSORS] = {
+  "ESP32-ACS712-1-5-1",
+  "ESP32-ACS712-1-5-2",
+  "ESP32-ACS712-1-5-3"
+};
+
+float sensitivity = 0.185;
+float noiseThreshold = 0.02;
+
+float zeroOffset[NUM_SENSORS] = {0};
+
+// Status tracking
+bool lastStatus[NUM_SENSORS] = {false};  // false = OFF, true = ON
+
+// Counters for 4 second validation
+int onCounter[NUM_SENSORS] = {0};
+int offCounter[NUM_SENSORS] = {0};
+
+unsigned long lastChangeTime[NUM_SENSORS] = {0};
+
+// =====================
+// Zero Calibration
+// =====================
+void calibrateZero(int index) {
+  float sum = 0;
+  for (int i = 0; i < 2000; i++) {
+    int raw = analogRead(sensorPins[index]);
+    float voltage = (raw / 4095.0) * 3.3;
+    sum += voltage;
+    delayMicroseconds(200);
+  }
+  zeroOffset[index] = sum / 2000;
+}
+
+// =====================
+// Read RMS Current
+// =====================
+float readACCurrent(int index) {
+  const int samples = 1500;
+  float sumSq = 0;
+
+  for (int i = 0; i < samples; i++) {
+    int raw = analogRead(sensorPins[index]);
+    float voltage = (raw / 4095.0) * 3.3;
+
+    float current = (voltage - zeroOffset[index]) / sensitivity;
+    sumSq += current * current;
+
+    delayMicroseconds(200);
+  }
+
+  float rms = sqrt(sumSq / samples);
+  if (rms < noiseThreshold) rms = 0;
+  return rms;
+}
+
+void setup() {
+  Serial.begin(115200);
+
+  WiFi.begin(ssid, password);
+  Serial.print("Connecting...");
+  while (WiFi.status() != WL_CONNECTED) {
+    Serial.print(".");
+    delay(500);
+  }
+  Serial.println("\nWiFi Connected!");
+
+  for (int i = 0; i < NUM_SENSORS; i++) {
+    calibrateZero(i);
+    lastChangeTime[i] = millis();
+  }
+}
+
+// =====================
+// LOOP START
+// =====================
+void loop() {
+  
+  for (int i = 0; i < NUM_SENSORS; i++) {
+
+    float currentValue = readACCurrent(i);
+    float currentAbs = abs(currentValue);
+
+    bool newStatus = lastStatus[i];  // default previous
+
+    // ================================
+    // THRESHOLD CHECK
+    // ================================
+    if (currentAbs > 0.075) {
+      onCounter[i]++;        // ON counter increase
+      offCounter[i] = 0;     // reset OFF counter
+
+      if (onCounter[i] >= 4) {
+        newStatus = true;   // confirm ON
+      }
+
+    } else {
+      offCounter[i]++;       // OFF counter increase
+      onCounter[i] = 0;      // reset ON counter
+
+      if (offCounter[i] >= 4) {
+        newStatus = false;  // confirm OFF
+      }
+    }
+
+    // ================================
+    // STATUS CHANGED?
+    // ================================
+    if (newStatus != lastStatus[i]) {
+
+      lastStatus[i] = newStatus;
+      lastChangeTime[i] = millis();
+
+      // SEND DATA
+      if (WiFi.status() == WL_CONNECTED) {
+        HTTPClient http;
+        http.begin(serverURL);
+        http.addHeader("Content-Type", "application/json");
+
+        String jsonData = "{";
+        jsonData += "\"deviceId\":\"" + deviceIds[i] + "\",";
+        jsonData += "\"current\":" + String(currentAbs) + ",";
+        jsonData += "\"status\":\"" + String(newStatus ? "ON" : "OFF") + "\"";
+        jsonData += "}";
+
+        int code = http.POST(jsonData);
+        Serial.print("📤 Sent → ");
+        Serial.println(code);
+
+        http.end();
+      }
+
+      // Reset both counters after status change
+      onCounter[i] = 0;
+      offCounter[i] = 0;
+    }
+
+    // DISPLAY
+    Serial.println("----------------------------------------");
+    Serial.printf("Sensor %d (%s)\n", i + 1, deviceIds[i].c_str());
+    Serial.printf("Current: %.3f A\n", currentAbs);
+    Serial.printf("Status: %s\n", lastStatus[i] ? "ON 🟢" : "OFF 🔴");
+    Serial.printf("ON counter : %d   OFF counter : %d\n", onCounter[i], offCounter[i]);
+  }
+
+  delay(1000);
+}
