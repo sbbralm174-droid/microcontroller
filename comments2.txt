@@ -8,10 +8,10 @@ reason e jodi 1 thake tahole seta "Input Gap"
 reason e jodi 2 thake tahole seta "Quality Problem"
 reason e jodi 3 thake tahole seta "Machine Problem"
 ----------
-floor e jodi 1 thake tahole Poddo
-floor e jodi 2 thake tahole Shapla
-floor e jodi 3 thake tahole Kodom
-floor e jodi 4 thake tahole belly
+floor e jodi 1 thake tahole PODDO
+floor e jodi 2 thake tahole SHAPLA
+floor e jodi 3 thake tahole KODOM
+floor e jodi 4 thake tahole BELLY
 
 ekhon ekta table er tinta data sob somoy eksathe thakbe.
 
